@@ -37,5 +37,9 @@ public class Main {
             System.out.println(e.getMessage());
         }
 
+        System.out.println("--- H5 facturacionPorCliente ---");
+        jdbcService.facturacionPorCliente()
+                .forEach((id, total) -> System.out.println("Cliente " + id + ": " + total));
+
     }
 }

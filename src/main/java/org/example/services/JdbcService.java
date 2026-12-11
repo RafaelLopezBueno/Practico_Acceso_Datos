@@ -6,7 +6,9 @@ import org.example.models.ClienteRecord;
 import javax.sql.DataSource;
 import java.sql.*;
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class JdbcService {
 
@@ -64,6 +66,25 @@ public class JdbcService {
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
+    }
+
+    public Map<Integer, Double> facturacionPorCliente() {
+        // Sumo en la consulta y no en Java porque así es menos código
+        String sql = "select c.id, sum(ci.importe) as total from cliente c " +
+                     "left join cita ci on ci.cliente_id = c.id group by c.id";
+        Map<Integer, Double> facturacion = new HashMap<>();
+
+        try (Connection conn = ds.getConnection();
+             PreparedStatement pst = conn.prepareStatement(sql);
+             ResultSet rs = pst.executeQuery()) {
+            while (rs.next()) {
+                facturacion.put(rs.getInt("id"), rs.getDouble("total"));
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+
+        return facturacion;
     }
 
     private boolean existeCliente(Connection conn, ClienteRecord cliente) throws SQLException {
