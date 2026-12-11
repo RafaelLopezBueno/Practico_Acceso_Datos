@@ -73,5 +73,10 @@ public class Main {
         System.out.println(hibernateService.buscarFichaCompleta(1));
         System.out.println(hibernateService.buscarFichaCompleta(2));
 
+        System.out.println("--- H9 citasCaras ---");
+        hibernateService.citasCaras(200.0).forEach(c -> System.out.println(
+                c.getFecha() + " | " + c.getMotivo() + " | " + c.getImporte() + " | " +
+                c.getCliente().getNombre() + " | " + c.getCliente().getPersonaContacto()));
+
     }
 }

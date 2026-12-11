@@ -4,6 +4,7 @@ import org.example.models.Cita;
 import org.example.models.Cliente;
 import org.hibernate.SessionFactory;
 
+import java.util.List;
 
 public class HibernateService {
 
@@ -38,5 +39,13 @@ public class HibernateService {
             origen.removeCita(cita);
             destino.addCita(cita);
         });
+    }
+
+    public List<Cita> citasCaras(Double importeMinimo) {
+        // Ordeno en la consulta y no en Java porque así es más corto
+        return sf.fromTransaction(session -> session
+                .createQuery("FROM Cita c JOIN FETCH c.cliente WHERE c.importe > :minimo ORDER BY c.importe DESC", Cita.class)
+                .setParameter("minimo", importeMinimo)
+                .getResultList());
     }
 }
