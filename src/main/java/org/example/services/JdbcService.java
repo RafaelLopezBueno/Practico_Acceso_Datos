@@ -18,7 +18,6 @@ public class JdbcService {
         this.ds = ds;
     }
 
-    // La hoja pone importarMascotas, pero uso importarClientes porque es el nombre del ejemplo de commits
     public int importarClientes(List<ClienteRecord> clientes) {
         int insertados = 0;
 
@@ -52,7 +51,7 @@ public class JdbcService {
         try (Connection conn = ds.getConnection()) {
             conn.setAutoCommit(false);
             try (PreparedStatement pst = conn.prepareStatement(sql)) {
-                pst.setObject(1, fecha);
+                pst.setString(1, fecha.toString());
                 pst.setInt(2, clienteId);
                 if (pst.executeUpdate() == 0) {
                     throw new IllegalArgumentException("No existe el cliente con id " + clienteId);
@@ -69,22 +68,32 @@ public class JdbcService {
     }
 
     public Map<Integer, Double> facturacionPorCliente() {
-        // Sumo en la consulta y no en Java porque así es menos código
-        String sql = "select c.id, sum(ci.importe) as total from cliente c " +
-                     "left join cita ci on ci.cliente_id = c.id group by c.id";
         Map<Integer, Double> facturacion = new HashMap<>();
 
-        try (Connection conn = ds.getConnection();
-             PreparedStatement pst = conn.prepareStatement(sql);
-             ResultSet rs = pst.executeQuery()) {
-            while (rs.next()) {
-                facturacion.put(rs.getInt("id"), rs.getDouble("total"));
+        try (Connection conn = ds.getConnection()) {
+            try (PreparedStatement pst = conn.prepareStatement("select * from cliente");
+                 ResultSet rs = pst.executeQuery()) {
+                while (rs.next()) {
+                    facturacion.put(rs.getInt("id"), 0.0);
+                }
+            }
+            // Sumo en Java con el Map en vez de con la consulta, porque así es más fácil de entender
+            try (PreparedStatement pst = conn.prepareStatement("select * from cita");
+                 ResultSet rs = pst.executeQuery()) {
+                while (rs.next()) {
+                    int clienteId = rs.getInt("cliente_id");
+                    facturacion.put(clienteId, facturacion.get(clienteId) + rs.getDouble("importe"));
+                }
             }
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
 
         return facturacion;
+    }
+
+    private String textoFecha(LocalDate fecha) {
+        return fecha == null ? null : fecha.toString();
     }
 
     private boolean existeCliente(Connection conn, ClienteRecord cliente) throws SQLException {
@@ -107,10 +116,10 @@ public class JdbcService {
         try (PreparedStatement pst = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             pst.setString(1, cliente.nombre());
             pst.setString(2, cliente.tipo());
-            pst.setObject(3, cliente.fechaAlta());
+            pst.setString(3, textoFecha(cliente.fechaAlta()));
             pst.setString(4, cliente.personaContacto());
             pst.setString(5, cliente.telefonoContacto());
-            pst.setObject(6, cliente.ultimaCita());
+            pst.setString(6, textoFecha(cliente.ultimaCita()));
             pst.executeUpdate();
 
             try (ResultSet rs = pst.getGeneratedKeys()) {
@@ -127,7 +136,7 @@ public class JdbcService {
         String sql = "insert into cita (fecha, motivo, importe, cliente_id) VALUES (?,?,?,?)";
 
         try (PreparedStatement pst = conn.prepareStatement(sql)) {
-            pst.setObject(1, fecha);
+            pst.setString(1, fecha.toString());
             pst.setString(2, motivo);
             pst.setDouble(3, importe);
             pst.setInt(4, clienteId);
