@@ -1,7 +1,9 @@
 package org.example;
 
+import org.example.data.DataSourceFactory;
 import org.example.models.ClienteRecord;
 import org.example.services.FicherosService;
+import org.example.services.JdbcService;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -19,6 +21,12 @@ public class Main {
         ficherosService.generarAgenda("agenda_2026-02-18.txt", clientes, LocalDate.of(2026, 2, 18));
         ficherosService.generarAgenda("agenda_2026-03-01.txt", clientes, LocalDate.of(2026, 3, 1));
         System.out.println("Agendas generadas");
+
+        JdbcService jdbcService = new JdbcService(DataSourceFactory.getDataSource());
+
+        System.out.println("--- H3 importarClientes ---");
+        System.out.println("Clientes insertados: " + jdbcService.importarClientes(clientes));
+        System.out.println("Clientes insertados la segunda vez: " + jdbcService.importarClientes(clientes));
 
     }
 }
