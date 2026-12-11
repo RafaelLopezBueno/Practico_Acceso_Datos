@@ -1,8 +1,11 @@
 package org.example;
 
 import org.example.data.DataSourceFactory;
+import org.example.models.Cita;
+import org.example.models.Cliente;
 import org.example.models.ClienteRecord;
 import org.example.services.FicherosService;
+import org.example.services.HibernateService;
 import org.example.services.JdbcService;
 
 import java.time.LocalDate;
@@ -40,6 +43,27 @@ public class Main {
         System.out.println("--- H5 facturacionPorCliente ---");
         jdbcService.facturacionPorCliente()
                 .forEach((id, total) -> System.out.println("Cliente " + id + ": " + total));
+
+        HibernateService hibernateService = new HibernateService(
+                SessionFactoryProvider.getSessionFactory()
+        );
+
+        System.out.println("--- H6 guardarClienteConCitas ---");
+        Cliente cliente = new Cliente();
+        cliente.setNombre("Talleres Ruiz");
+        cliente.setTipo("Empresa");
+        cliente.setFechaAlta(LocalDate.now());
+        cliente.setPersonaContacto("Laura Ruiz");
+        cliente.setTelefonoContacto("611223344");
+
+        Cita cita = new Cita();
+        cita.setFecha(LocalDate.now());
+        cita.setMotivo("Cambio de aceite");
+        cita.setImporte(60.0);
+        cliente.addCita(cita);
+
+        hibernateService.guardarClienteConCitas(cliente);
+        System.out.println("Cliente guardado con id " + cliente.getId());
 
     }
 }
