@@ -44,6 +44,28 @@ public class JdbcService {
         return insertados;
     }
 
+    public void registrarCita(Integer clienteId, LocalDate fecha, String motivo, Double importe) {
+        String sql = "update cliente set ultima_cita=? where id=?";
+
+        try (Connection conn = ds.getConnection()) {
+            conn.setAutoCommit(false);
+            try (PreparedStatement pst = conn.prepareStatement(sql)) {
+                pst.setObject(1, fecha);
+                pst.setInt(2, clienteId);
+                if (pst.executeUpdate() == 0) {
+                    throw new IllegalArgumentException("No existe el cliente con id " + clienteId);
+                }
+                insertarCita(conn, clienteId, fecha, motivo, importe);
+                conn.commit();
+            } catch (SQLException | IllegalArgumentException e) {
+                conn.rollback();
+                throw e;
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
     private boolean existeCliente(Connection conn, ClienteRecord cliente) throws SQLException {
         String sql = "select * from cliente where nombre=? and persona_contacto=?";
 

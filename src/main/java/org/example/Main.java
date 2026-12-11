@@ -28,5 +28,14 @@ public class Main {
         System.out.println("Clientes insertados: " + jdbcService.importarClientes(clientes));
         System.out.println("Clientes insertados la segunda vez: " + jdbcService.importarClientes(clientes));
 
+        System.out.println("--- H4 registrarCita ---");
+        jdbcService.registrarCita(1, LocalDate.of(2026, 12, 11), "Cambio de ruedas", 250.0);
+        System.out.println("Cita registrada");
+        try {
+            jdbcService.registrarCita(99, LocalDate.of(2026, 12, 11), "Revisión", 50.0);
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+        }
+
     }
 }
