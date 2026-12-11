@@ -65,5 +65,8 @@ public class Main {
         hibernateService.guardarClienteConCitas(cliente);
         System.out.println("Cliente guardado con id " + cliente.getId());
 
+        System.out.println("--- H7 buscarFichaCompleta ---");
+        System.out.println(hibernateService.buscarFichaCompleta(2));
+
     }
 }

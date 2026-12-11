@@ -16,4 +16,12 @@ public class HibernateService {
         // Uso inTransaction porque hace el commit y el rollback solo, sin escribirlos a mano
         sf.inTransaction(session -> session.persist(cliente));
     }
+
+    public Cliente buscarFichaCompleta(Integer id) {
+        // Uso JOIN FETCH para traer las citas en la misma consulta sin cambiar la entidad a EAGER
+        return sf.fromTransaction(session -> session
+                .createQuery("FROM Cliente c LEFT JOIN FETCH c.citas WHERE c.id = :id", Cliente.class)
+                .setParameter("id", id)
+                .uniqueResult());
+    }
 }
