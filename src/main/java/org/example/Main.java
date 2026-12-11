@@ -68,5 +68,10 @@ public class Main {
         System.out.println("--- H7 buscarFichaCompleta ---");
         System.out.println(hibernateService.buscarFichaCompleta(2));
 
+        System.out.println("--- H8 moverCita ---");
+        hibernateService.moverCita(1, 1);
+        System.out.println(hibernateService.buscarFichaCompleta(1));
+        System.out.println(hibernateService.buscarFichaCompleta(2));
+
     }
 }

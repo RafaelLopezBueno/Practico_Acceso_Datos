@@ -1,5 +1,6 @@
 package org.example.services;
 
+import org.example.models.Cita;
 import org.example.models.Cliente;
 import org.hibernate.SessionFactory;
 
@@ -23,5 +24,19 @@ public class HibernateService {
                 .createQuery("FROM Cliente c LEFT JOIN FETCH c.citas WHERE c.id = :id", Cliente.class)
                 .setParameter("id", id)
                 .uniqueResult());
+    }
+
+    public void moverCita(Integer citaId, Integer clienteDestinoId) {
+        sf.inTransaction(session -> {
+            Cita cita = session.find(Cita.class, citaId);
+            Cliente destino = session.find(Cliente.class, clienteDestinoId);
+            if (cita == null || destino == null) {
+                throw new IllegalArgumentException("No existe la cita o el cliente");
+            }
+            // Cambio el cliente de la cita en vez de borrarla y crear otra, así no se pierden sus datos
+            Cliente origen = cita.getCliente();
+            origen.removeCita(cita);
+            destino.addCita(cita);
+        });
     }
 }
