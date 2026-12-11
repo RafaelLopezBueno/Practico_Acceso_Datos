@@ -3,6 +3,7 @@ package org.example;
 import org.example.models.ClienteRecord;
 import org.example.services.FicherosService;
 
+import java.time.LocalDate;
 import java.util.List;
 
 public class Main {
@@ -13,6 +14,11 @@ public class Main {
         System.out.println("--- H1 leerClientes ---");
         List<ClienteRecord> clientes = ficherosService.leerClientes("clientes.json");
         clientes.forEach(System.out::println);
+
+        System.out.println("--- H2 generarAgenda ---");
+        ficherosService.generarAgenda("agenda_2026-02-18.txt", clientes, LocalDate.of(2026, 2, 18));
+        ficherosService.generarAgenda("agenda_2026-03-01.txt", clientes, LocalDate.of(2026, 3, 1));
+        System.out.println("Agendas generadas");
 
     }
 }
